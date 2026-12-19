@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Meal Mitra — Food Reduction and Expiry System Management (Community Project). Prevent kitchen waste, track expiry, coordinate surplus rescue, and measure outcomes honestly.">
+  <meta name="theme-color" content="#123B2F">
+  <title>Meal Mitra — Food Reduction and Expiry System Management</title>
+  <link rel="stylesheet" href="css/styles.css?v=5">
+  <!-- Chart.js loaded for rich visualizations; js/components/charts.js provides a built-in accessible fallback when offline or in low-bandwidth mode. -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link" data-i18n="common.skipToContent">Skip to main content</a>
+
+  <!-- Opening / Welcome Landing Screen (shown on #/ and #/welcome) -->
+  <div id="welcome-root" hidden></div>
+
+  <div id="app" class="app-shell" data-sidebar-open="false" data-sidebar-collapsed="false">
+    <!-- Sidebar Backdrop (mobile/tablet) -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <a href="#/overview" class="brand-link" aria-label="Meal Mitra Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="28" height="28" rx="8" fill="#C9F06A"/>
+              <path d="M14 6.2C9.8 8.3 7.3 12.1 7.3 16.2C7.3 19.7 10.3 22 14 22C17.7 22 20.7 19.7 20.7 16.2C20.7 12.1 18.2 8.3 14 6.2Z" fill="#123B2F"/>
+              <path d="M14 9.5V21.5" stroke="#C9F06A" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M14 14.5L17.4 11.8" stroke="#C9F06A" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M14 17.5L10.6 14.9" stroke="#C9F06A" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">Meal Mitra</span>
+            <span class="brand-subtitle" data-i18n="app.projectType">Community Project</span>
+          </span>
+        </a>
+        <button type="button" id="sidebar-collapse-btn" class="icon-btn sidebar-collapse-btn" aria-label="Toggle sidebar width" title="Toggle sidebar width">
+          <span id="sidebar-collapse-icon"></span>
+        </button>
+        <button type="button" id="sidebar-close-btn" class="icon-btn sidebar-close-btn" aria-label="Close navigation menu">
+          <span id="sidebar-close-icon"></span>
+        </button>
+      </div>
+
+      <div class="sidebar-emergency">
+        <button type="button" id="sidebar-emergency-btn" class="btn-emergency">
+          <span id="sidebar-emergency-icon"></span>
+          <span class="btn-label" data-i18n="nav.emergencyRescue">Emergency Rescue</span>
+        </button>
+      </div>
+
+      <nav id="sidebar-nav" class="sidebar-nav" aria-label="Workspaces"></nav>
+
+      <div class="sidebar-footer">
+        <div id="sidebar-mode-card" class="mode-card">
+          <div class="mode-card-dot" aria-hidden="true"></div>
+          <div class="mode-card-text">
+            <strong id="sidebar-mode-title">Local Demo Mode</strong>
+            <span id="sidebar-mode-desc">Browser storage · sample data</span>
+          </div>
+        </div>
+        <div class="sidebar-topic" data-i18n="app.topic">Food Reduction &amp; Expiry System Management</div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="app-main">
+      <!-- Top Bar -->
+      <header class="topbar" role="banner">
+        <div class="topbar-left">
+          <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+            <span id="mobile-menu-icon"></span>
+          </button>
+
+          <div class="site-picker">
+            <label for="global-site-select" class="sr-only" data-i18n="topbar.siteLabel">Current site</label>
+            <span class="site-picker-icon" id="site-picker-icon" aria-hidden="true"></span>
+            <select id="global-site-select" class="site-select" aria-label="Select current site"></select>
+          </div>
+        </div>
+
+        <div class="topbar-center">
+          <div class="global-search" role="search">
+            <label for="global-search-input" class="sr-only" data-i18n="topbar.searchLabel">Search features and records</label>
+            <span class="search-icon" id="global-search-icon" aria-hidden="true"></span>
+            <input
+              type="search"
+              id="global-search-input"
+              class="search-input"
+              placeholder="Search all 23 features, dishes, batches, partners..."
+              data-i18n-placeholder="topbar.searchPlaceholder"
+              autocomplete="off"
+              aria-expanded="false"
+              aria-controls="global-search-results"
+            >
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+            <div id="global-search-results" class="search-results" role="listbox" aria-label="Search results" hidden></div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" id="quick-lang-btn" class="topbar-pill" aria-label="Switch language" title="Switch language (English / ಕನ್ನಡ)">
+            <span id="quick-lang-icon" aria-hidden="true"></span>
+            <span id="quick-lang-label">EN</span>
+          </button>
+
+          <button type="button" id="notifications-btn" class="icon-btn notifications-btn" aria-label="Open notifications and task centre" aria-expanded="false" aria-controls="notifications-drawer">
+            <span id="notifications-icon" aria-hidden="true"></span>
+            <span id="notifications-badge" class="badge-count" hidden>0</span>
+          </button>
+
+          <div class="profile-menu-wrap">
+            <button type="button" id="profile-menu-btn" class="profile-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="profile-dropdown">
+              <span class="profile-avatar" id="profile-avatar" aria-hidden="true">KT</span>
+              <span class="profile-meta">
+                <span class="profile-role" id="profile-role-label">Kitchen Team</span>
+                <span class="profile-sub" id="profile-mode-sub">Demo role preview</span>
+              </span>
+              <span id="profile-chevron-icon" class="profile-chevron" aria-hidden="true"></span>
+            </button>
+            <div id="profile-dropdown" class="dropdown-menu" role="menu" aria-label="Profile and demo role preview" hidden></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Data Source & Safety Banner -->
+      <div id="status-ribbon" class="status-ribbon" role="status" aria-live="polite"></div>
+
+      <!-- Main Route View -->
+      <main id="main-content" class="main-content" tabindex="-1">
+        <div class="loading-state">
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Loading Meal Mitra workspace...</p>
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <div class="footer-left">
+          <strong>Meal Mitra</strong>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <span data-i18n="app.topic">Food Reduction and Expiry System Management</span>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <span data-i18n="app.projectType">Community Project</span>
+        </div>
+        <div class="footer-right">
+          <a href="#/welcome">Welcome</a>
+          <a href="#/features" data-i18n="nav.features">Features</a>
+          <a href="#/settings" data-i18n="nav.settings">Settings</a>
+          <a href="#/about" data-i18n="nav.about">About / Team</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Notifications Drawer -->
+  <div id="notifications-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="notifications-drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="notifications-title" hidden>
+    <div class="drawer-header">
+      <div>
+        <h2 id="notifications-title" data-i18n="notifications.title">Notifications &amp; Task Centre</h2>
+        <p class="drawer-subtitle" id="notifications-subtitle"></p>
+      </div>
+      <button type="button" id="notifications-close-btn" class="icon-btn" aria-label="Close notifications"></button>
+    </div>
+    <div id="notifications-body" class="drawer-body"></div>
+  </aside>
+
+  <!-- Generic Modal Container -->
+  <div id="modal-root" class="modal-root" hidden>
+    <div id="modal-backdrop" class="modal-backdrop"></div>
+    <div id="modal-dialog" class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-title"></h2>
+          <p id="modal-subtitle" class="modal-subtitle" hidden></p>
+        </div>
+        <button type="button" id="modal-close-btn" class="icon-btn" aria-label="Close dialog"></button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="toast-container" role="region" aria-label="Status notifications" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript-banner">
+      <strong>Meal Mitra</strong> requires JavaScript to run interactive workflows, local demo storage, and charts. Please enable JavaScript in your browser.
+    </div>
+  </noscript>
+
+  <script type="module" src="js/app.js?v=5"></script>
+</body>
+</html>
